@@ -47,7 +47,8 @@ if (pending.length === 0) {
 const lines = pending.map((entry) => `- ${entry.id}: ${entry.file}`);
 const message = [
   "AI provenance ledger has pending third_party entries for this session.",
-  "The next real turn will be guided to update .gitsense/ai-provenance.jsonl by replacing TODO summaries and setting status to \"complete\" for:",
+  "The next real turn will be guided to update .gitsense/ai-provenance.jsonl by replacing TODO summaries and setting status to the exact string \"complete\" for:",
+  "Only \"complete\" is accepted as finished; values such as \"recorded\", \"done\", or \"resolved\" still count as pending.",
   ...lines,
 ].join("\n");
 

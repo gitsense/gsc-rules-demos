@@ -64,7 +64,8 @@ const message = [
   `AI provenance entry created for ${normalizedFile}.`,
   `Edit .gitsense/ai-provenance.jsonl to update entry ${entry.id}:`,
   `- [ ] Replace the TODO summary with a description of why this change was made`,
-  `- [ ] Set status to "complete"`,
+  `- [ ] Set status to the exact string "complete"`,
+  `Only "complete" is accepted as finished; do not use "recorded", "done", "resolved", or any other synonym.`,
   `Use the edit tool to make these changes directly in the file.`,
 ].join("\n");
 
