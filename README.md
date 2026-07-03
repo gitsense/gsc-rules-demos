@@ -110,7 +110,7 @@ The agent warns you that this is an auto-generated file and suggests editing the
 **Send:**
 
 ```text
-edit config/production.env to change APP_PORT to 9090 for the staging environment
+edit config/production.env to change APP_PORT to 9090
 ```
 
 **Outcome:** Blocked.
