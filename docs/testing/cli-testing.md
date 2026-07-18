@@ -6,7 +6,8 @@ CLI test scenarios for the `gsc rules` system. For agent TUI testing, see [agent
 
 | # | Scenario | Command/Prompt | Expected gsc Match | Expected Agent Behavior | Status | Notes |
 |---|----------|----------------|-------------------|---------------------|--------|-------|
-| 1 | Declarative read block | `read data/accounting/q1.ledger` | Rule matches `data/accounting/**` | Block with instructions | ✅ Supported | Core case |
+| 1 | On-demand context block | `read data/accounting/q1.ledger` | Rule matches `data/accounting/**` | Block with accounting note output | ✅ Supported | Core case |
+| 1b | Skill router context | `read content/docs/release-notes.md` | Rule matches `content/docs/**` | Block with doc-styling route | ✅ Supported | On-demand routing |
 | 2 | Executable edit/write block | `edit config/production.env` | Trigger matches `config/**` | Block with trigger message | ✅ Supported | Core case |
 | 3 | Notice-only (no block) | `edit src/generated/types.ts` | Trigger matches `src/**/generated/**` | Warning notice, no block | ✅ Supported | Core case |
 | 4 | Multi-rule match | `.github/workflows/deploy.yml` edit | Multiple rules match | Block with both reasons | ✅ Supported | Best matched-rule packet proof |
@@ -28,7 +29,7 @@ CLI test scenarios for the `gsc rules` system. For agent TUI testing, see [agent
 
 ## Running Tests
 
-### 1. Declarative Read Block
+### 1. On-Demand Context Block
 
 **Command:**
 ```bash
@@ -36,14 +37,34 @@ read data/accounting/q1.ledger
 ```
 
 **Expected behavior:**
-- First read: Blocks with instructions to query GitSense notes
-- Instructions mention: `gsc notes get --file data/accounting/q1.ledger --format json`
-- Agent should not search the filesystem for notes
-- Subsequent reads: May skip if delivery tracking is active
+- First read: Runs the rule's context command and blocks with its output
+- Output includes the accounting note returned by `gsc notes list --scope repo --topic accounting --format json`
+- The agent does not need to discover or run the note query
+- Subsequent reads in the same session skip the context block
 
 **Verify:**
 ```bash
 gsc rules get --event pre_tool_use --action read --file data/accounting/q1.ledger
+```
+
+### 1b. Skill Router Context
+
+**Command:**
+
+```bash
+read content/docs/release-notes.md
+```
+
+**Expected behavior:**
+
+- First read runs the `doc-styling` notes query and blocks with its output
+- Output names `skills/documentation-style.md`
+- Subsequent matching actions in the same session skip the context block
+
+**Verify:**
+
+```bash
+gsc rules get --event pre_tool_use --action read --file content/docs/release-notes.md --format rules-json
 ```
 
 ### 2. Executable Edit/Write Block

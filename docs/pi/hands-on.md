@@ -7,7 +7,7 @@ The README gives you the short path. This guide walks through each demo in more 
 ## What You'll Learn
 
 - how rules can intercept prompts before they reach the model
-- how rules can tell Pi to check notes before reading unfamiliar files
+- how rules can load notes before Pi reads unfamiliar files
 - how warnings differ from blocking guards
 - how multiple rules can match the same action
 - how triggers can run in parallel
@@ -20,7 +20,8 @@ The README gives you the short path. This guide walks through each demo in more 
 
 - [Setup](#setup)
 - [Example 1: Prompt Interception](#example-1-prompt-interception-start-here)
-- [Example 2: Rule-Guided Notes](#example-2-rule-guided-notes)
+- [Example 2: On-Demand Notes](#example-2-on-demand-notes)
+- [Example 2b: Route to an Existing Skill](#example-2b-route-to-an-existing-skill)
 - [Example 3: Notice-Only Warning](#example-3-notice-only-warning-without-blocking)
 - [Example 4: Executable Edit Block](#example-4-executable-edit-block-with-environment-variable-bypass)
 - [Example 5: Multi-Rule Match](#example-5-multi-rule-match)
@@ -96,14 +97,14 @@ add a rule that intercepts "clear" and shows a message to use /clear instead
 
 ---
 
-## Example 2: Rule-Guided Notes
+## Example 2: On-Demand Notes
 
-**What you'll learn:** How declarative rules can tell Pi to check notes before interpreting unfamiliar files.
+**What you'll learn:** How a declarative rule can put the right notes in Pi's context before it reads an unfamiliar file.
 
 **Rule ID:** `019f097d-9091-7e89-a871-aa786b7c4a0b`
-**Rule type:** Declarative (instruction-only)
+**Rule type:** Declarative (`context_command`)
 **Event:** `pre_tool_use` (fires when read tool executes, not when prompt is typed)
-**Frequency:** Once per rule hash (default for declarative rules)
+**Frequency:** Once per session
 
 **Explore the rule:**
 ```bash
@@ -112,16 +113,16 @@ gsc rules show 019f097d-9091 --format json
 
 **Prompt:**
 ```
-read data/accounting/q1.ledger
+read the file at data/accounting/q1.ledger and explain what this ledger tracks
 ```
 
 **Expected behavior:**
 1. You type the prompt
 2. Pi processes it (LLM decides to call `read` tool)
 3. **Block happens when Pi tries to execute the read**
-4. Message tells Pi to query GitSense notes with `gsc notes get --file data/accounting/q1.ledger --format json`
-5. Pi should use the returned note content to explain the ledger format and business meaning
-6. Pi should not search the filesystem for notes
+4. GitSense runs `gsc notes list --scope repo --topic accounting --format json`
+5. The note content is included in the blocked tool result
+6. Pi retries the read with the ledger format and business meaning already in context
 
 **Important:** The block occurs at tool execution time, not at prompt time. You'll see Pi start to process, then get blocked when it tries to actually read the file.
 
@@ -130,7 +131,41 @@ read data/accounting/q1.ledger
 read data/accounting/q1.ledger
 ```
 
-**Expected:** Second read succeeds immediately (no block). Why? Declarative rules use once-per-rule-hash delivery tracking. After the instructions are delivered once, pi-brains remembers the rule hash and skips the block on subsequent reads.
+**Expected:** Further ledger reads in the same session succeed without another context block. A new session loads the accounting context again when it is first needed.
+
+---
+
+## Example 2b: Route to an Existing Skill
+
+**What you'll learn:** How notes can index existing skills and rules can deliver the matching route only when it is needed.
+
+**Rule ID:** `01jzskills-router-doc-styling`
+**Rule type:** Declarative (`context_command`)
+**Event:** `pre_tool_use`
+**Frequency:** Once per session
+
+**Explore the pieces:**
+
+```bash
+gsc rules show 01jzskills-router-doc-styling --format json
+gsc notes list --scope repo --topic doc-styling --format json
+```
+
+**Prompt:**
+
+```text
+read content/docs/release-notes.md, then rewrite the opening paragraph
+```
+
+**Expected behavior:**
+
+1. Pi attempts to read the release notes.
+2. The matching rule runs the `doc-styling` notes query.
+3. The note points Pi to `skills/documentation-style.md` and the useful sections.
+4. Pi reads the skill, then retries the original work with that guidance.
+
+The delivery is guaranteed; following the route is still model behavior. This
+example shows on-demand routing, not hard enforcement.
 
 ---
 

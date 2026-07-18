@@ -25,6 +25,8 @@ That means a repo owner can ship:
   topics/         Topics used to organize knowledge
 config/           Protected config demo
 data/accounting/  Ledger note demo
+content/docs/     Skill-routing demo content
+skills/           Existing skills used as source material
 src/generated/    Generated file warning demo
 src/parallel/     Parallel trigger demo
 third_party/      AI provenance demo
@@ -41,3 +43,8 @@ docs/testing/     Testing notes
 5. Pi applies the right context when the task calls for it.
 
 The result is not that the agent stops reading source. The result is that the repo gives the agent a better starting point.
+
+The skill-routing example makes this concrete. A note under the `doc-styling`
+topic points to `skills/documentation-style.md`. A rule queries that topic when
+Pi works under `content/docs/`, so the agent gets a short route to the existing
+skill instead of loading and reasoning through a master skills index.

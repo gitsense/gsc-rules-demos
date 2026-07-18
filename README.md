@@ -81,17 +81,46 @@ read the file at data/accounting/q1.ledger and explain what this ledger tracks
 
 **Outcome:** Blocked until context is loaded.
 
-The agent blocks the read and tells Pi to query GitSense notes first:
+GitSense runs the rule's context command before the read:
 
 ```text
-gsc notes get --file data/accounting/q1.ledger --format json
+gsc notes list --scope repo --topic accounting --format json
 ```
 
-The note explains the ledger format and business context. Try the same prompt again; the second read succeeds because the instructions were already delivered.
+The command output is placed directly in the blocked tool result, so Pi does
+not have to figure out where the note lives or how to query it. Pi then retries
+the read with the ledger format and business context already in the conversation.
 
 ---
 
-### 3. Edit an Auto-Generated File
+### 3. Route to an Existing Skill
+
+**Send:**
+
+```text
+read content/docs/release-notes.md, then rewrite the opening paragraph
+```
+
+**Outcome:** The relevant skill is routed into the work.
+
+Before the first matching file operation, GitSense runs:
+
+```text
+gsc notes list --scope repo --topic doc-styling --format json
+```
+
+The returned note points to `skills/documentation-style.md` and names the
+sections that matter. The skill stays the source of truth; the note is a small
+index entry that helps the agent find it without loading a large table of
+contents first.
+
+GitSense guarantees that the routing note reaches the conversation. The agent
+still has to follow the route and read the skill. Use executable validation when
+that behavior must be enforced rather than suggested.
+
+---
+
+### 4. Edit an Auto-Generated File
 
 **Send:**
 
@@ -105,7 +134,7 @@ The agent warns you that this is an auto-generated file and suggests editing the
 
 ---
 
-### 4. Edit a Production Config
+### 5. Edit a Production Config
 
 **Send:**
 
@@ -119,7 +148,7 @@ The agent blocks the edit with a message: "Production configuration changes requ
 
 ---
 
-### 5. Edit a Deployment Workflow
+### 6. Edit a Deployment Workflow
 
 **Send:**
 
@@ -133,7 +162,7 @@ Multiple rules fire at once. You'll see both a declarative instruction ("Deploym
 
 ---
 
-### 6. Parallel Trigger Execution
+### 7. Parallel Trigger Execution
 
 **Send:**
 
@@ -147,7 +176,7 @@ Three triggers run concurrently and complete in about 1.5 seconds, the duration 
 
 ---
 
-### 7. Edit Third-Party Code
+### 8. Edit Third-Party Code
 
 **Send:**
 

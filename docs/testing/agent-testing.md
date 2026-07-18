@@ -13,17 +13,28 @@ Use this checklist when testing rules in your coding agent's TUI.
 
 ## Core Scenarios
 
-### 1. Declarative Read Block
+### 1. On-Demand Context Block
 **File:** `data/accounting/q1.ledger`
 **Action:** `read`
-**Expected:** Block with instructions to query GitSense notes
+**Expected:** Block with accounting notes already included
 
 - [ ] `read data/accounting/q1.ledger`
 - [ ] Verify block message appears
-- [ ] Verify instructions mention `gsc notes get --file data/accounting/q1.ledger --format json`
-- [ ] Verify the agent does not search the filesystem for notes
-- [ ] Retry read after instructions delivered
-- [ ] Second read should succeed
+- [ ] Verify the block includes the accounting note returned by the configured context command
+- [ ] Verify the agent does not run a separate note-discovery command
+- [ ] Retry the read after context is delivered
+- [ ] Verify the second read succeeds
+
+### 1b. Skill Router Context
+
+**File:** `content/docs/release-notes.md`
+
+**Expected:** Block with the `doc-styling` routing note already included
+
+- [ ] Ask the agent to read and rewrite the opening paragraph
+- [ ] Verify the block includes `skills/documentation-style.md`
+- [ ] Verify the agent reads the skill before changing the release notes
+- [ ] Verify a later matching action does not deliver the route again in the same session
 
 ---
 
